@@ -1,16 +1,17 @@
+
 {
   "expo": {
     "name": "AperolCalc",
     "slug": "aperolcalc",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/aperol-spritz-icon.png",
+    "icon": "./assets/images/30433924-7657-4623-9810-7655f42fbba5.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/aperol-spritz-splash.png",
+      "image": "./assets/images/30433924-7657-4623-9810-7655f42fbba5.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FF6B35"
+      "backgroundColor": "#FFF5E6"
     },
     "ios": {
       "supportsTablet": true,
@@ -22,15 +23,15 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/aperol-spritz-adaptive-icon.png",
-        "backgroundColor": "#FF6B35"
+        "foregroundImage": "./assets/images/30433924-7657-4623-9810-7655f42fbba5.png",
+        "backgroundColor": "#FFF5E6"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.anonymous.aperolcalc",
       "googleServicesFile": "./google-services.json"
     },
     "web": {
-      "favicon": "./assets/images/final_quest_240x240.png",
+      "favicon": "./assets/images/30433924-7657-4623-9810-7655f42fbba5.png",
       "bundler": "metro"
     },
     "plugins": [
