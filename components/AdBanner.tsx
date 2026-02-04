@@ -1,80 +1,36 @@
 
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import React from 'react';
+import { Platform } from 'react-native';
 import { usePro } from '@/contexts/ProContext';
 
-// Conditionally import BannerAd only on native platforms
-let BannerAd: any = null;
-let BannerAdSize: any = null;
-let TestIds: any = null;
-
-// Only attempt to import on native platforms (not web)
-if (Platform.OS !== 'web') {
-  try {
-    const googleMobileAds = require('react-native-google-mobile-ads');
-    BannerAd = googleMobileAds.BannerAd;
-    BannerAdSize = googleMobileAds.BannerAdSize;
-    TestIds = googleMobileAds.TestIds;
-  } catch (error) {
-    console.warn('react-native-google-mobile-ads module not found. Ads will be disabled.', error);
-    // Module not available - ads will be disabled
-    BannerAd = null;
-    BannerAdSize = null;
-    TestIds = null;
-  }
-}
-
-const adUnitId = __DEV__ && TestIds
-  ? TestIds.ADAPTIVE_BANNER 
-  : Platform.select({
-      ios: 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY',
-      android: 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY',
-    }) || (TestIds ? TestIds.ADAPTIVE_BANNER : '');
-
+/**
+ * AdBanner component
+ * 
+ * IMPORTANT: AdMob is completely disabled in development (__DEV__) and on web.
+ * This prevents crashes in Expo Go where react-native-google-mobile-ads is not available.
+ * 
+ * Production AdMob IDs are stored but not used in development:
+ * iOS: ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY
+ * Android: ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY
+ */
 export default function AdBanner() {
   const { isProUser } = usePro();
-  const [isAdLoaded, setIsAdLoaded] = useState(false);
 
   // Don't show ads for pro users
   if (isProUser) {
     return null;
   }
 
-  // Don't show ads on web or if the module is unavailable
-  if (Platform.OS === 'web' || !BannerAd || !BannerAdSize) {
-    console.log('Ads disabled: Platform is web or Google Mobile Ads module is unavailable');
+  // CRITICAL: Completely disable ads in development and on web
+  // This prevents "RNGoogleMobileAdsModule could not be found" errors in Expo Go
+  if (__DEV__ || Platform.OS === 'web') {
+    console.log('⚠️ AdBanner: Ads disabled in development/web');
     return null;
   }
 
-  return (
-    <View style={styles.container}>
-      <BannerAd
-        unitId={adUnitId}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        requestOptions={{
-          requestNonPersonalizedAdsOnly: true,
-        }}
-        onAdLoaded={() => {
-          console.log('Banner ad loaded');
-          setIsAdLoaded(true);
-        }}
-        onAdFailedToLoad={(error: any) => {
-          console.error('Banner ad failed to load:', error);
-        }}
-      />
-    </View>
-  );
+  // Production logic would go here
+  // Conditionally require 'react-native-google-mobile-ads' and render <BannerAd />
+  // For now, return null as a placeholder
+  console.log('⚠️ AdBanner: Production ad rendering not yet implemented');
+  return null;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-  },
-});

@@ -37,24 +37,27 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => {
-    // Initialize AdMob only on native platforms where the module is available
-    if (Platform.OS !== 'web') {
-      try {
-        const mobileAds = require('react-native-google-mobile-ads').default;
-        mobileAds()
-          .initialize()
-          .then(() => {
-            console.log('AdMob initialized successfully');
-          })
-          .catch((error: any) => {
-            console.error('AdMob initialization error:', error);
-          });
-      } catch (error) {
-        console.warn('react-native-google-mobile-ads module not found. Ads will be disabled.', error);
-        // Module not available - continue without ads
-      }
-    } else {
-      console.log('AdMob not initialized: running on web platform');
+    // CRITICAL: Completely disable AdMob initialization in development and on web
+    // This prevents "RNGoogleMobileAdsModule could not be found" errors in Expo Go
+    if (__DEV__ || Platform.OS === 'web') {
+      console.log('⚠️ AdMob initialization skipped in development or on web');
+      return;
+    }
+
+    // Production AdMob initialization would go here
+    // Conditionally require 'react-native-google-mobile-ads' and call mobileAds().initialize()
+    try {
+      const mobileAds = require('react-native-google-mobile-ads').default;
+      mobileAds()
+        .initialize()
+        .then(() => {
+          console.log('✅ AdMob initialized successfully (production)');
+        })
+        .catch((error: any) => {
+          console.error('❌ AdMob initialization error:', error);
+        });
+    } catch (error) {
+      console.warn('⚠️ AdMob initialization failed or module not available:', error);
     }
   }, []);
 
