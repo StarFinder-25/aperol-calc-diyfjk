@@ -1,6 +1,6 @@
 
 import React, { useEffect } from 'react';
-import { useColorScheme, Alert } from 'react-native';
+import { useColorScheme, Alert, Platform } from 'react-native';
 import { useFonts } from 'expo-font';
 import { useNetworkState } from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
@@ -19,7 +19,6 @@ import { ProProvider } from '@/contexts/ProContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { AdProvider } from '@/contexts/AdContext';
 import * as SplashScreen from 'expo-splash-screen';
-import mobileAds from 'react-native-google-mobile-ads';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,15 +37,25 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => {
-    // Initialize AdMob
-    mobileAds()
-      .initialize()
-      .then(() => {
-        console.log('AdMob initialized');
-      })
-      .catch((error) => {
-        console.error('AdMob initialization error:', error);
-      });
+    // Initialize AdMob only on native platforms where the module is available
+    if (Platform.OS !== 'web') {
+      try {
+        const mobileAds = require('react-native-google-mobile-ads').default;
+        mobileAds()
+          .initialize()
+          .then(() => {
+            console.log('AdMob initialized successfully');
+          })
+          .catch((error: any) => {
+            console.error('AdMob initialization error:', error);
+          });
+      } catch (error) {
+        console.warn('react-native-google-mobile-ads module not found. Ads will be disabled.', error);
+        // Module not available - continue without ads
+      }
+    } else {
+      console.log('AdMob not initialized: running on web platform');
+    }
   }, []);
 
   if (!loaded) {

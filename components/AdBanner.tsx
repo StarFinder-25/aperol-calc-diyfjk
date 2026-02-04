@@ -1,15 +1,35 @@
 
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
-import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
 import { usePro } from '@/contexts/ProContext';
 
-const adUnitId = __DEV__ 
+// Conditionally import BannerAd only on native platforms
+let BannerAd: any = null;
+let BannerAdSize: any = null;
+let TestIds: any = null;
+
+// Only attempt to import on native platforms (not web)
+if (Platform.OS !== 'web') {
+  try {
+    const googleMobileAds = require('react-native-google-mobile-ads');
+    BannerAd = googleMobileAds.BannerAd;
+    BannerAdSize = googleMobileAds.BannerAdSize;
+    TestIds = googleMobileAds.TestIds;
+  } catch (error) {
+    console.warn('react-native-google-mobile-ads module not found. Ads will be disabled.', error);
+    // Module not available - ads will be disabled
+    BannerAd = null;
+    BannerAdSize = null;
+    TestIds = null;
+  }
+}
+
+const adUnitId = __DEV__ && TestIds
   ? TestIds.ADAPTIVE_BANNER 
   : Platform.select({
       ios: 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY',
       android: 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY',
-    }) || TestIds.ADAPTIVE_BANNER;
+    }) || (TestIds ? TestIds.ADAPTIVE_BANNER : '');
 
 export default function AdBanner() {
   const { isProUser } = usePro();
@@ -17,6 +37,12 @@ export default function AdBanner() {
 
   // Don't show ads for pro users
   if (isProUser) {
+    return null;
+  }
+
+  // Don't show ads on web or if the module is unavailable
+  if (Platform.OS === 'web' || !BannerAd || !BannerAdSize) {
+    console.log('Ads disabled: Platform is web or Google Mobile Ads module is unavailable');
     return null;
   }
 
@@ -32,7 +58,7 @@ export default function AdBanner() {
           console.log('Banner ad loaded');
           setIsAdLoaded(true);
         }}
-        onAdFailedToLoad={(error) => {
+        onAdFailedToLoad={(error: any) => {
           console.error('Banner ad failed to load:', error);
         }}
       />
