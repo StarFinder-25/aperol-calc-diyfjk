@@ -5,11 +5,11 @@
     "slug": "aperolcalc",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/natively-dark.png",
-    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/aperol-spritz-icon.png",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/natively-dark.png",
+      "image": "./assets/images/aperol-spritz-splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#FF6B35"
     },
@@ -17,16 +17,18 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.aperolcalc",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511"
       }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/natively-dark.png",
+        "foregroundImage": "./assets/images/aperol-spritz-adaptive-icon.png",
         "backgroundColor": "#FF6B35"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.aperolcalc"
+      "package": "com.anonymous.aperolcalc",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/images/final_quest_240x240.png",
@@ -35,7 +37,14 @@
     "plugins": [
       "expo-font",
       "expo-router",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ]
     ],
     "scheme": "aperolcalc",
     "experiments": {

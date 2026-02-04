@@ -6,14 +6,18 @@ import { colors, commonStyles } from '@/styles/commonStyles';
 import { drinkRecipes } from '@/src/lib/drinkRecipes';
 import { calculateIngredients, formatBottleCount } from '@/src/lib/calculations';
 import { IconSymbol } from '@/components/IconSymbol';
+import AdBanner from '@/components/AdBanner';
+import { usePro } from '@/contexts/ProContext';
 
 export default function ResultsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const { isProUser } = usePro();
 
   const people = parseInt(params.people as string, 10);
   const drinksPerPerson = parseInt(params.drinksPerPerson as string, 10);
   const drinkId = params.drinkId as string;
+  const roundUpBottles = params.roundUpBottles === 'true';
 
   const selectedDrink = useMemo(() => {
     return drinkRecipes.find((d) => d.id === drinkId);
@@ -21,8 +25,9 @@ export default function ResultsScreen() {
 
   const results = useMemo(() => {
     if (!selectedDrink) return [];
-    return calculateIngredients(people, drinksPerPerson, selectedDrink.ingredients, true);
-  }, [people, drinksPerPerson, selectedDrink]);
+    console.log('Calculating with roundUpBottles:', roundUpBottles);
+    return calculateIngredients(people, drinksPerPerson, selectedDrink.ingredients, roundUpBottles);
+  }, [people, drinksPerPerson, selectedDrink, roundUpBottles]);
 
   const totalDrinks = people * drinksPerPerson;
 
@@ -55,6 +60,7 @@ export default function ResultsScreen() {
   };
 
   const topPadding = Platform.OS === 'android' ? 48 : 0;
+  const bottomPadding = isProUser ? 120 : 180;
 
   return (
     <View style={[commonStyles.container, { paddingTop: topPadding }]}>
@@ -65,7 +71,7 @@ export default function ResultsScreen() {
       />
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -125,6 +131,9 @@ export default function ResultsScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Show banner ad at bottom for non-pro users */}
+      <AdBanner />
     </View>
   );
 }
@@ -137,7 +146,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 120,
   },
   header: {
     marginBottom: 24,

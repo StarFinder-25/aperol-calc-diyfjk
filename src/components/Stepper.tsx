@@ -13,53 +13,54 @@ interface StepperProps {
 }
 
 export default function Stepper({ label, value, min, max, onChange }: StepperProps) {
-  const canDecrease = value > min;
-  const canIncrease = value < max;
-
   const handleDecrease = () => {
-    if (canDecrease) {
-      console.log(`Stepper: Decreasing ${label} from ${value} to ${value - 1}`);
+    if (value > min) {
+      console.log(`Decreasing ${label} from ${value} to ${value - 1}`);
       onChange(value - 1);
     }
   };
 
   const handleIncrease = () => {
-    if (canIncrease) {
-      console.log(`Stepper: Increasing ${label} from ${value} to ${value + 1}`);
+    if (value < max) {
+      console.log(`Increasing ${label} from ${value} to ${value + 1}`);
       onChange(value + 1);
     }
   };
 
-  const decreaseColor = canDecrease ? colors.primary : colors.disabled;
-  const increaseColor = canIncrease ? colors.primary : colors.disabled;
+  const isMinDisabled = value <= min;
+  const isMaxDisabled = value >= max;
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.stepperRow}>
+      <View style={styles.controls}>
         <TouchableOpacity
           onPress={handleDecrease}
-          disabled={!canDecrease}
-          style={[styles.button, !canDecrease && styles.buttonDisabled]}
+          disabled={isMinDisabled}
+          style={[styles.button, isMinDisabled && styles.buttonDisabled]}
         >
           <IconSymbol
             ios_icon_name="minus.circle.fill"
             android_material_icon_name="remove-circle"
-            size={40}
-            color={decreaseColor}
+            size={32}
+            color={isMinDisabled ? colors.disabled : colors.primary}
           />
         </TouchableOpacity>
-        <Text style={styles.value}>{value}</Text>
+
+        <View style={styles.valueContainer}>
+          <Text style={styles.value}>{value}</Text>
+        </View>
+
         <TouchableOpacity
           onPress={handleIncrease}
-          disabled={!canIncrease}
-          style={[styles.button, !canIncrease && styles.buttonDisabled]}
+          disabled={isMaxDisabled}
+          style={[styles.button, isMaxDisabled && styles.buttonDisabled]}
         >
           <IconSymbol
             ios_icon_name="plus.circle.fill"
             android_material_icon_name="add-circle"
-            size={40}
-            color={increaseColor}
+            size={32}
+            color={isMaxDisabled ? colors.disabled : colors.primary}
           />
         </TouchableOpacity>
       </View>
@@ -77,27 +78,30 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: 12,
   },
-  stepperRow: {
+  controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.backgroundAlt,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
   },
   button: {
-    padding: 4,
+    padding: 8,
   },
   buttonDisabled: {
-    opacity: 0.5,
+    opacity: 0.4,
+  },
+  valueContainer: {
+    backgroundColor: colors.background,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    minWidth: 80,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.cardBorder,
   },
   value: {
     fontSize: 28,
     fontWeight: '700',
-    color: colors.text,
-    minWidth: 60,
-    textAlign: 'center',
+    color: colors.primary,
   },
 });

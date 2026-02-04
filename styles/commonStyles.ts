@@ -24,6 +24,11 @@ export const buttonStyles = StyleSheet.create({
     width: '100%',
     borderRadius: 12,
     paddingVertical: 16,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   secondaryButton: {
     backgroundColor: colors.backgroundAlt,
@@ -55,11 +60,12 @@ export const commonStyles = StyleSheet.create({
     alignSelf: 'center',
   },
   title: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: '800',
     textAlign: 'center',
     color: colors.primary,
     marginBottom: 8,
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 16,
@@ -68,6 +74,7 @@ export const commonStyles = StyleSheet.create({
     marginBottom: 24,
     lineHeight: 22,
     textAlign: 'center',
+    paddingHorizontal: 16,
   },
   text: {
     fontSize: 16,
@@ -91,8 +98,8 @@ export const commonStyles = StyleSheet.create({
     width: '100%',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     elevation: 3,
   },
   label: {

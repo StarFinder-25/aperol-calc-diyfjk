@@ -1,26 +1,50 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, commonStyles } from '@/styles/commonStyles';
 import Stepper from '@/src/components/Stepper';
 import DrinkPicker from '@/src/components/DrinkPicker';
 import ProModal from '@/src/components/ProModal';
+import AdBanner from '@/components/AdBanner';
 import { drinkRecipes } from '@/src/lib/drinkRecipes';
+import { usePro } from '@/contexts/ProContext';
+import { useSettings } from '@/contexts/SettingsContext';
+import { useAds } from '@/contexts/AdContext';
+import { useInterstitialAd } from '@/hooks/useInterstitialAd';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { isProUser } = usePro();
+  const { roundUpBottles } = useSettings();
+  const { incrementCalculationCount, shouldShowInterstitial, resetInterstitialFlag } = useAds();
+  const { showAd, isLoaded } = useInterstitialAd();
+  
   const [people, setPeople] = useState(6);
   const [drinksPerPerson, setDrinksPerPerson] = useState(2);
   const [selectedDrinkId, setSelectedDrinkId] = useState('aperol-spritz');
   const [showProModal, setShowProModal] = useState(false);
 
+  useEffect(() => {
+    // Show interstitial ad if needed (only for non-pro users)
+    if (shouldShowInterstitial && !isProUser && isLoaded) {
+      console.log('Showing interstitial ad after calculation');
+      showAd();
+      resetInterstitialFlag();
+    }
+  }, [shouldShowInterstitial, isProUser, isLoaded]);
+
   const handleCalculate = () => {
-    console.log('User tapped Calculate button', { people, drinksPerPerson, selectedDrinkId });
+    console.log('User tapped Calculate button', { people, drinksPerPerson, selectedDrinkId, roundUpBottles });
     const selectedDrink = drinkRecipes.find((d) => d.id === selectedDrinkId);
     if (!selectedDrink) {
       console.error('Selected drink not found');
       return;
+    }
+
+    // Increment calculation count for ad tracking
+    if (!isProUser) {
+      incrementCalculationCount();
     }
 
     router.push({
@@ -29,6 +53,7 @@ export default function HomeScreen() {
         people: people.toString(),
         drinksPerPerson: drinksPerPerson.toString(),
         drinkId: selectedDrinkId,
+        roundUpBottles: roundUpBottles.toString(),
       },
     });
   };
@@ -41,12 +66,13 @@ export default function HomeScreen() {
   };
 
   const topPadding = Platform.OS === 'android' ? 48 : 0;
+  const bottomPadding = isProUser ? 120 : 180;
 
   return (
     <View style={[commonStyles.container, { paddingTop: topPadding }]}>
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -78,6 +104,7 @@ export default function HomeScreen() {
             selectedDrinkId={selectedDrinkId}
             onSelectDrink={setSelectedDrinkId}
             onProDrinkTap={() => setShowProModal(true)}
+            isProUser={isProUser}
           />
         </View>
 
@@ -93,6 +120,9 @@ export default function HomeScreen() {
       </ScrollView>
 
       <ProModal visible={showProModal} onClose={() => setShowProModal(false)} />
+      
+      {/* Show banner ad at bottom for non-pro users */}
+      <AdBanner />
     </View>
   );
 }
@@ -105,7 +135,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 120,
   },
   header: {
     marginBottom: 24,

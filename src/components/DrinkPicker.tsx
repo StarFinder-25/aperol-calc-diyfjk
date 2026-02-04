@@ -1,15 +1,16 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { colors } from '@/styles/commonStyles';
-import { DrinkRecipe } from '@/src/lib/drinkRecipes';
 import { IconSymbol } from '@/components/IconSymbol';
+import { DrinkRecipe } from '@/src/lib/drinkRecipes';
+import { colors } from '@/styles/commonStyles';
 
 interface DrinkPickerProps {
   drinks: DrinkRecipe[];
   selectedDrinkId: string;
   onSelectDrink: (drinkId: string) => void;
   onProDrinkTap: () => void;
+  isProUser: boolean;
 }
 
 export default function DrinkPicker({
@@ -17,13 +18,14 @@ export default function DrinkPicker({
   selectedDrinkId,
   onSelectDrink,
   onProDrinkTap,
+  isProUser,
 }: DrinkPickerProps) {
   const handleDrinkPress = (drink: DrinkRecipe) => {
-    if (drink.isPro) {
-      console.log(`User tapped PRO drink: ${drink.name}`);
+    if (drink.isPro && !isProUser) {
+      console.log('User tapped locked PRO drink:', drink.name);
       onProDrinkTap();
     } else {
-      console.log(`User selected drink: ${drink.name}`);
+      console.log('User selected drink:', drink.name);
       onSelectDrink(drink.id);
     }
   };
@@ -38,7 +40,8 @@ export default function DrinkPicker({
       >
         {drinks.map((drink) => {
           const isSelected = drink.id === selectedDrinkId;
-          const isPro = drink.isPro;
+          const isLocked = drink.isPro && !isProUser;
+          const isUnlocked = drink.isPro && isProUser;
 
           return (
             <TouchableOpacity
@@ -47,28 +50,36 @@ export default function DrinkPicker({
               style={[
                 styles.drinkCard,
                 isSelected && styles.drinkCardSelected,
-                isPro && styles.drinkCardPro,
+                isLocked && styles.drinkCardLocked,
               ]}
             >
-              {isPro && (
-                <View style={styles.lockBadge}>
+              <View style={styles.drinkContent}>
+                <Text
+                  style={[
+                    styles.drinkName,
+                    isSelected && styles.drinkNameSelected,
+                    isLocked && styles.drinkNameLocked,
+                  ]}
+                >
+                  {drink.name}
+                </Text>
+                {isLocked && (
                   <IconSymbol
                     ios_icon_name="lock.fill"
                     android_material_icon_name="lock"
-                    size={14}
-                    color={colors.backgroundAlt}
+                    size={16}
+                    color={colors.proLock}
                   />
-                </View>
-              )}
-              <Text
-                style={[
-                  styles.drinkName,
-                  isSelected && styles.drinkNameSelected,
-                  isPro && styles.drinkNamePro,
-                ]}
-              >
-                {drink.name}
-              </Text>
+                )}
+                {isUnlocked && (
+                  <IconSymbol
+                    ios_icon_name="star.fill"
+                    android_material_icon_name="star"
+                    size={16}
+                    color={colors.highlight}
+                  />
+                )}
+              </View>
             </TouchableOpacity>
           );
         })}
@@ -79,7 +90,7 @@ export default function DrinkPicker({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
+    marginTop: 8,
   },
   label: {
     fontSize: 16,
@@ -88,6 +99,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   scrollContent: {
+    gap: 12,
     paddingRight: 20,
   },
   drinkCard: {
@@ -97,18 +109,22 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    marginRight: 12,
     minWidth: 140,
-    position: 'relative',
   },
   drinkCardSelected: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  drinkCardPro: {
-    backgroundColor: colors.disabled,
+  drinkCardLocked: {
+    backgroundColor: colors.background,
     borderColor: colors.disabled,
     opacity: 0.7,
+  },
+  drinkContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   drinkName: {
     fontSize: 14,
@@ -119,18 +135,7 @@ const styles = StyleSheet.create({
   drinkNameSelected: {
     color: colors.backgroundAlt,
   },
-  drinkNamePro: {
-    color: colors.textSecondary,
-  },
-  lockBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    backgroundColor: colors.proLock,
-    borderRadius: 10,
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+  drinkNameLocked: {
+    color: colors.proLock,
   },
 });
