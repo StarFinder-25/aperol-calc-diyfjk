@@ -1,8 +1,7 @@
-
 {
   "expo": {
-    "name": "AperolCalc",
-    "slug": "aperolcalc",
+    "name": "Aperol Calc",
+    "slug": "Aperol Calc",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/30433924-7657-4623-9810-7655f42fbba5.png",
@@ -46,7 +45,7 @@
         }
       ]
     ],
-    "scheme": "aperolcalc",
+    "scheme": "Aperol Calc",
     "experiments": {
       "typedRoutes": true
     },
